@@ -12,14 +12,30 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{max-width:1240px;margin:0 auto;padding:14px 16px 10px;display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
-header h1{margin:0;letter-spacing:.02em;font:800 clamp(30px,5vw,46px)/1.05 Tektur,Oxanium,sans-serif;color:#ffd6ec;text-shadow:0 0 4px #ff2d95,0 0 12px #ff2d95,0 0 28px rgba(255,45,149,.8)}
-header p{margin:0;color:var(--mut);font-size:15px}
-#wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-#stage{position:relative;border-radius:14px;overflow:hidden;height:min(80vh,780px);min-height:380px;background:#03060d;box-shadow:0 0 0 2px #17304f,0 0 44px rgba(41,230,255,.2)}
+html,body{height:100%;overflow:hidden}
+#wrap{position:fixed;inset:0}
+#stage{position:absolute;inset:0;overflow:hidden;background:#03060d}
 canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,6,13,.64);text-align:center;padding:16px}
 .ov[hidden]{display:none}
+.card.panel{max-width:none}
+.panel{width:min(760px,100%);max-height:92vh;overflow:auto;background:rgba(6,12,26,.9);border-radius:16px;box-shadow:inset 0 0 0 1.5px #22406a,0 0 40px rgba(41,230,255,.15);padding:18px 20px 18px;position:relative}
+.x{position:absolute;right:10px;top:10px;background:transparent;color:#9fb0cc;box-shadow:inset 0 0 0 1.5px #2b4a73;padding:6px 12px;min-height:40px;font-size:16px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:8px 0 14px;flex-wrap:wrap}
+.tab{background:transparent;color:#9fb0cc;box-shadow:inset 0 -2px 0 #22406a;border-radius:8px 8px 0 0;padding:8px 18px;font-size:16px}
+.tab:hover{background:rgba(41,230,255,.08)}
+.tab[aria-selected=true]{color:#d9fbff;box-shadow:inset 0 -3px 0 #29e6ff;text-shadow:0 0 8px rgba(41,230,255,.6)}
+.tab[hidden]{display:none}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;text-align:left;font-size:15px;color:#c9d6ee}
+.keys>span:nth-child(odd){color:#d9fbff;font-weight:600}
+.mtxt{text-align:left;color:#9fb0cc;font-size:14px;line-height:1.5}
+.tricks{display:flex;flex-wrap:wrap;gap:8px;text-align:left}
+.tricks div{background:#0d1828;border-radius:10px;padding:8px 12px;font-size:14px;color:#9fb0cc}
+.tricks b{color:var(--hi);font-weight:600;margin-right:6px}
+.tricks i{font-style:normal;color:var(--teal);margin-right:6px}
+.panel h2{margin:0}
+@media(max-height:780px){.panel .logo{display:none}.panel h2{font-size:34px}}
+@media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}.keys>span:nth-child(even){margin-bottom:6px}}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px auto 0;max-width:380px}
 .stats div{background:rgba(6,12,26,.7);box-shadow:inset 0 0 0 1.5px #22406a;border-radius:10px;padding:8px 10px}
 .stats b{display:block;font:800 22px Tektur,Oxanium,sans-serif;color:#d9fbff;text-shadow:0 0 10px rgba(41,230,255,.6)}
@@ -54,7 +70,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 kbd{font:600 13px Inter,sans-serif;background:#0f1f36;border:1px solid #2b4a73;border-radius:6px;padding:1px 7px;white-space:nowrap}
 .mut{color:var(--mut);font-size:14px}
 </style>
-<header><h1>Rooftop Run</h1><p>A parkour run high above a rain-soaked neon city. Build speed — the gaps demand it.</p></header>
 <div id="wrap"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="gc" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <symbol id="rr-logo" viewBox="0 0 760 230">
@@ -77,11 +92,19 @@ kbd{font:600 13px Inter,sans-serif;background:#0f1f36;border:1px solid #2b4a73;b
 <div class="ov" id="menu"><div class="card hero">
 <h2 class="sign"><svg class="logo" viewBox="0 0 760 230" role="img" aria-label="Rooftop Run"><use href="#rr-logo"/></svg></h2>
 <p class="tag">The gaps are huge and the street is a long way down. Build speed with glides, grinds, ziplines and slides.</p>
-<div class="btns"><button id="b1">Start tutorial</button><button class="alt" id="b2">Skip tutorial</button></div>
+<div class="btns"><button id="b1">Start tutorial</button><button class="alt" id="b2">Skip tutorial</button><button class="alt" id="b3">How to play</button></div>
 <p class="best" id="mbest"></p>
-<div class="ctl"><span><kbd>Space</kbd> jump · hold to glide</span><span><kbd>↓</kbd> slide · roll</span><span><kbd>R</kbd> restart</span><span><kbd>P</kbd> pause</span><span><kbd>M</kbd> sound</span></div>
+<div class="ctl"><span><kbd>Space</kbd> jump · hold to glide</span><span><kbd>P</kbd> / <kbd>Esc</kbd> pause, controls and moves</span></div>
 </div></div>
-<div class="ov" id="pause" hidden><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="quit">Quit to menu</button></div><p class="mut">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</p></div></div>
+<div class="ov" id="pause" hidden><div class="card panel">
+<button class="x" id="pclose" aria-label="Close">✕</button>
+<svg class="logo sm" viewBox="0 0 760 230" aria-hidden="true"><use href="#rr-logo"/></svg>
+<h2 id="ptitle">Paused</h2>
+<div class="tabs" role="tablist"><button role="tab" class="tab" id="tab-game" data-t="game" aria-selected="true">Game</button><button role="tab" class="tab" id="tab-ctrl" data-t="ctrl" aria-selected="false">Controls</button><button role="tab" class="tab" id="tab-moves" data-t="moves" aria-selected="false">Moves</button></div>
+<div class="tp" id="tp-game" role="tabpanel"><div class="btns"><button id="resume">Resume</button><button class="alt" id="restart">Restart</button><button class="alt" id="quit">Quit to menu</button></div><p class="mut">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</p></div>
+<div class="tp" id="tp-ctrl" role="tabpanel" hidden><div class="keys"><span><kbd>Space</kbd> <kbd>↑</kbd> <kbd>W</kbd></span><span>Jump. Hold it for a higher jump.</span><span>Hold jump while falling</span><span>Glide. The ring above you shows what's left; it refills when you land.</span><span>Jump into a taller wall</span><span>Wall run up it (keep holding jump).</span><span><kbd>↓</kbd> <kbd>S</kbd> <kbd>Shift</kbd></span><span>Slide while held. Press just before a big landing to roll.</span><span>Run into an AC unit</span><span>Vault over it without losing speed.</span><span>Jump in the last steps of a roof</span><span>Perfect jump: speed burst and bonus.</span><span>Jump at a zipline cable</span><span>Grab and ride it; jump to let go.</span><span><kbd>R</kbd></span><span>Restart the run instantly.</span><span><kbd>P</kbd> <kbd>Esc</kbd></span><span>Pause and open this menu.</span><span><kbd>M</kbd></span><span>Sound on or off.</span><span>Touch</span><span>Right side: jump and glide. Left side: slide and roll.</span></div></div>
+<div class="tp" id="tp-moves" role="tabpanel" hidden><p class="mtxt">Speed builds slowly on its own (about a minute to top speed) and clean moves shave that down to around 30 seconds. The gaps grow with your speed. Flow fills only from long combos and drains when you stop; fill it for six seconds of Overdrive (faster, double points). Stumbles cost both. Combos only grow from tricks: Perfect jump, Edge landing, Wall run, Grind, Slide under, Billboard slide, Vault, Hurdle, Roll, Zipline, Dodge and Slide jump. Chain the next one within about 3 seconds to keep the combo going; landings, launch pads, boosts and stepping stones score points but don't count. The city changes as you go: Downtown, the Construction Zone, Glass Heights and the Lantern Market each have their own layout, hazards, colours and music key.</p><div class="tricks" id="tl"></div></div>
+</div></div>
 <button class="snd" id="snd" aria-pressed="true">Sound on</button>
 <div class="ov" id="over" hidden><div class="card">
 <svg class="logo sm" viewBox="0 0 760 230" aria-hidden="true"><use href="#rr-logo"/></svg>
@@ -95,20 +118,13 @@ kbd{font:600 13px Inter,sans-serif;background:#0f1f36;border:1px solid #2b4a73;b
 </div></div>
 
 <style>
-footer{max-width:1240px;margin:0 auto;padding:16px 16px 32px}
-footer h2{font:700 24px/1.1 Tektur,Oxanium,sans-serif;margin:0 0 4px;color:#d9fbff;text-shadow:0 0 6px #29e6ff,0 0 16px rgba(41,230,255,.6)}
-footer>p{margin:0 0 10px;color:var(--mut);font-size:15px;max-width:70ch}
-.tricks{display:flex;flex-wrap:wrap;gap:8px}
-.tricks div{background:#0d1828;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--mut)}
-.tricks b{color:var(--hi);font-weight:600;margin-right:6px}
-.tricks i{font-style:normal;color:var(--teal);margin-right:6px}
 </style>
-<footer><h2>Moves, speed and points</h2><p>Speed builds slowly on its own (about a minute to top speed) and clean moves shave that down to around 30 seconds. The gaps grow with your speed. Flow fills only from long combos and drains when you stop; fill it for six seconds of Overdrive (faster, double points). Stumbles cost both. Combos only grow from tricks: Perfect jump, Edge landing, Wall run, Grind, Slide under, Billboard slide, Vault, Hurdle, Roll, Zipline, Dodge and Slide jump. Chain the next one within about 3 seconds to keep the combo going; landings, launch pads, boosts and stepping stones score points but don't count. The city changes as you go: Downtown, the Construction Zone, Glass Heights and the Lantern Market each have their own layout, hazards, colours and music key.</p><div class="tricks" id="tl"></div></footer>
+
 
 <script>
 {
 const T=[['Glide','—','—','hold jump while falling; refills when you land'],['Stepping stone','+0.4 km/h','+35','land on a gondola, ledge or pillar in a big gap'],['Edge landing','+0.5 km/h','+45','land right at the start of a roof'],['Slide jump','+0.4 km/h + burst','+40','jump out of a slide'],['Perfect jump','+0.5 km/h + burst','+50','jump in the last few steps before an edge'],['Grind','+0.8 km/h/s','+30 and up','land on top of a pipe or rail'],['Zipline','+0.7 km/h','+60','jump into a cable over a drop'],['Launch pad','+0.4 km/h','+40','run over a green pad'],['Boost strip','+1 km/h','+20','run over yellow arrows'],['Slide','+0.4 km/h','—','any slide, once every 1.2s'],['Slide under','+0.3 km/h','+60','passing under a pipe'],['Billboard slide','+0.4 km/h','+80','passing under a billboard'],['Hurdle','+0.6 km/h','+30','jump over a pipe'],['Roll','+0.8 km/h','+75','press down before a big drop lands'],['Landing','+0.4 km/h','+20','land cleanly on a new roof'],['Long jump','+0.6 km/h','+80','stay airborne 0.9s or more'],['Vault','+0.5 km/h','+50','run into an AC unit'],['Wall run','+0.5 km/h','+100','jump into a taller building']];
-document.getElementById('tl').innerHTML=T.map(t=>`<div><b>${t[0]}</b><i>${t[1]}</i>${t[2]} pts · ${t[3]}</div>`).join('');
+document.getElementById('tl').innerHTML=T.map(t=>`<div><b>${t[0]}</b>${t[1]&&t[1]!=='—'?`<i>${t[1]}</i>`:''}${t[2]&&t[2]!=='—'?t[2]+' pts · ':''}${t[3]}</div>`).join('');
 
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
@@ -116,7 +132,7 @@ const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.get
 const menuEl=document.getElementById('menu'),overEl=document.getElementById('over');
 let W=1,H=1,DPR=1,S=1,Z=1;
 const bgCache=new Map();
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);S=clamp(Math.min(H/980,W/1450),.36,.95);bgCache.clear()}
+function resize(){W=stage.clientWidth;H=stage.clientHeight;DPR=Math.min(W*H>1.4e6?1.25:2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);S=clamp(Math.min(H/980,W/1450),.36,.95);bgCache.clear()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 
 const G=2300,JV=800,KICK=880,STAND=56,LOW=28,PW=24,FALL=1450,BASE=660,CAP=1060,BUILD=6,KMH=9.45;
@@ -1282,6 +1298,7 @@ document.getElementById('retut').addEventListener('click',()=>start(true));
 const JK=['Space','ArrowUp','KeyW'],DK=['ArrowDown','KeyS','ShiftLeft','ShiftRight'];
 addEventListener('keydown',e=>{
   if(!(JK.includes(e.code)||DK.includes(e.code)||e.code==='Enter'))return;
+  if(state==='menu'&&!document.getElementById('pause').hidden)return;
   if(state==='pause'){if((e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();resume()}return}
   if(state!=='play'){
     if((e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)start(state==='menu'?!tutDone:false)}
@@ -1291,8 +1308,17 @@ addEventListener('keydown',e=>{
   if(JK.includes(e.code)){if(!keys.jump)buf=.13;keys.jump=true}
   if(DK.includes(e.code)){if(!keys.down)downTap=.3;keys.down=true}
 });
-addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){audioStart();setSound(!AU.on)}else if(e.code==='KeyR'&&!e.repeat&&(state==='play'||state==='over'||state==='pause')){e.preventDefault();start(false)}else if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(state==='play')pause();else if(state==='pause')resume()}else if(state==='play')audioStart()});
-function pause(){if(state!=='play')return;state='pause';keys.jump=keys.down=false;ptr.clear();document.getElementById('pause').hidden=false;if(AU.c)AU.c.suspend();setTimeout(()=>document.getElementById('resume').focus({preventScroll:true}),30)}
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){audioStart();setSound(!AU.on)}else if(e.code==='KeyR'&&!e.repeat&&(state==='play'||state==='over'||state==='pause')){e.preventDefault();start(false)}else if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(state==='play')pause();else if(state==='pause')resume();else if(state==='menu'&&!pauseEl.hidden&&e.code==='Escape')closePanel()}else if(state==='play')audioStart()});
+const pauseEl=document.getElementById('pause');let panelMode='pause';
+function selTab(t){for(const k of ['game','ctrl','moves']){document.getElementById('tab-'+k).setAttribute('aria-selected',k===t);document.getElementById('tp-'+k).hidden=k!==t}}
+document.querySelectorAll('.tab').forEach(b=>{b.addEventListener('click',()=>selTab(b.dataset.t));b.addEventListener('keydown',e=>{const o=['game','ctrl','moves'].filter(k=>!document.getElementById('tab-'+k).hidden),i=o.indexOf(b.dataset.t);
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();const n=o[(i+(e.key==='ArrowRight'?1:o.length-1))%o.length];selTab(n);document.getElementById('tab-'+n).focus()}})});
+function openPanel(mode){panelMode=mode;document.getElementById('ptitle').textContent=mode==='menu'?'How to play':'Paused';document.getElementById('tab-game').hidden=mode==='menu';selTab(mode==='menu'?'ctrl':'game');pauseEl.hidden=false}
+function closePanel(){if(panelMode==='pause')resume();else{pauseEl.hidden=true;document.getElementById('b1').focus({preventScroll:true})}}
+document.getElementById('pclose').addEventListener('click',closePanel);
+document.getElementById('restart').addEventListener('click',()=>start(false));
+document.getElementById('b3').addEventListener('click',()=>{openPanel('menu');setTimeout(()=>document.getElementById('tab-ctrl').focus({preventScroll:true}),30)});
+function pause(){if(state!=='play')return;state='pause';keys.jump=keys.down=false;ptr.clear();openPanel('pause');if(AU.c)AU.c.suspend();setTimeout(()=>document.getElementById('resume').focus({preventScroll:true}),30)}
 function resume(){if(state!=='pause')return;state='play';document.getElementById('pause').hidden=true;last=performance.now();if(AU.c)AU.c.resume()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.getElementById('resume').addEventListener('click',resume);
